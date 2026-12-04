@@ -13,6 +13,7 @@ let
     "nodejs-20"
     "nodejs-22"
     "nodejs-24"
+    "nodejs-26"
     "go-1.26"
     "docker"
     "replit"

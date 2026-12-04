@@ -6,6 +6,7 @@
 , pkgs-staging
 , nodejs-22
 , nodejs-24
+, nodejs-26
 , go_1_26
 , buildGo126Module
 , deno
@@ -93,6 +94,9 @@ let
     })
     (import ./nodejs {
       nodejs = nodejs-24;
+    })
+    (import ./nodejs {
+      nodejs = nodejs-26;
     })
     (import ./go {
       go = go_1_26;
