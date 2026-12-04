@@ -4,12 +4,12 @@
   "moduleIds": [
     "nodejs-22",
     "nodejs-24",
+    "nodejs-26",
     "python-base-3.11",
     "python-base-3.12",
     "python-base-3.13"
   ],
   "missingModuleIds": [
-    "nodejs-26",
     "python-base-3.14",
     "python-base-3.15"
   ]

@@ -95,6 +95,7 @@
       nodejs-24 = pkgs-nodejs.nodejs_24.override {
         nodejs-slim = nodejs-24-slim;
       };
+      nodejs-26 = pkgs-nodejs.nodejs_26;
       deno-src = pkgs-nodejs.fetchFromGitHub {
         owner = "denoland";
         repo = "deno";
@@ -240,7 +241,7 @@
         inherit pkgs-master;
         inherit pkgs-staging;
         inherit deno uv;
-        inherit nodejs-22 nodejs-24;
+        inherit nodejs-22 nodejs-24 nodejs-26;
         inherit go_1_26 buildGo126Module;
         inherit pkgs-php;
         inherit pkgs-docker pkgs-zig;
