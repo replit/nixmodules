@@ -93,6 +93,12 @@
         patches = builtins.filter
           (p: builtins.baseNameOf (toString p) != "man-fix.patch")
           old.patches;
+        # 1.6.0 moved the static-library check for tests out of CMakeLists.txt,
+        # so nixpkgs' postPatch no longer removes it.
+        postPatch = old.postPatch + ''
+          substituteInPlace build/cmake/CMakeModules/ZstdBuild.cmake \
+            --replace-fail 'message(SEND_ERROR "Static library required to build test suite")' ""
+        '';
       });
       nodejs-shared-deps = {
         openssl = openssl-patched;
