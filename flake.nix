@@ -146,9 +146,12 @@
           url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz";
           hash = "sha256-tB5/ui1+yyXTphVbtqQwgCOsHfeD4FrgeNPiQ0AjX0s=";
         };
+        # gtest-integration-fix.patch backports nodejs/node#66735, which is already in 26.15.0.
         patches = map
           (p: if builtins.baseNameOf (toString p) == "fix-libuv-1.53-support.patch" then ./patches/node26-fix-libuv-1.53-sockaddr.patch else p)
-          (old.patches or [ ]);
+          (builtins.filter
+            (p: builtins.baseNameOf (toString p) != "gtest-integration-fix.patch")
+            (old.patches or [ ]));
       });
       nodejs-26 = pkgs-nodejs.nodejs_26.override {
         nodejs-slim = nodejs-26-slim;
