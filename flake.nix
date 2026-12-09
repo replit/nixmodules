@@ -128,12 +128,16 @@
       });
       nodejs-24-slim = (pkgs-nodejs.nodejs-slim_24.override {
         callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps // { brotli = brotli-patched; });
-      }).overrideAttrs (_: {
+      }).overrideAttrs (old: {
         version = "24.24.0";
         src = pkgs-nodejs.fetchurl {
           url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.xz";
           hash = "sha256-juRlK2EYLtN3DSDS0uOsnNq1cTKOvT8CiTWa4jkvu90=";
         };
+        # 24.24.0 assumes the bundled libuv 1.52, but builds against nixpkgs' libuv 1.53.
+        patches = (old.patches or [ ]) ++ [
+          (pkgs-nodejs.path + "/pkgs/development/web/nodejs/fix-libuv-1.53-support.patch")
+        ];
       });
       nodejs-24 = pkgs-nodejs.nodejs_24.override {
         nodejs-slim = nodejs-24-slim;
