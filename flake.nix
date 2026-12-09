@@ -65,10 +65,10 @@
         overlays = [ zig-overlay.overlays.default ];
       };
       nodejs-22-slim = pkgs-nodejs.nodejs-slim_22.overrideAttrs (_: {
-        version = "22.23.5";
+        version = "22.24.0";
         src = pkgs-nodejs.fetchurl {
-          url = "https://nodejs.org/dist/v22.23.5/node-v22.23.5.tar.xz";
-          hash = "sha256-bM58WL8FhwDGQ5RJA9YKMl6MnO7eH1wsCItDXyraCRo=";
+          url = "https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.xz";
+          hash = "sha256-lhJqZCInpg3CwrMNje13EUHanhJpA2GObOKmrG1FIQI=";
         };
       });
       nodejs-22 = pkgs-nodejs.nodejs_22.override {
@@ -86,16 +86,25 @@
       nodejs-24-slim = (pkgs-nodejs.nodejs-slim_24.override {
         callPackage = fn: args: pkgs-nodejs.callPackage fn (args // { brotli = brotli-patched; });
       }).overrideAttrs (_: {
-        version = "24.22.3";
+        version = "24.24.0";
         src = pkgs-nodejs.fetchurl {
-          url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3.tar.xz";
-          hash = "sha256-SMo6qKmwITM1aSLvT8gCAOAFmMgKTvRG98OaRZIiWT0=";
+          url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.xz";
+          hash = "sha256-juRlK2EYLtN3DSDS0uOsnNq1cTKOvT8CiTWa4jkvu90=";
         };
       });
       nodejs-24 = pkgs-nodejs.nodejs_24.override {
         nodejs-slim = nodejs-24-slim;
       };
-      nodejs-26 = pkgs-nodejs.nodejs_26;
+      nodejs-26-slim = pkgs-nodejs.nodejs-slim_26.overrideAttrs (_: {
+        version = "26.15.0";
+        src = pkgs-nodejs.fetchurl {
+          url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz";
+          hash = "sha256-tB5/ui1+yyXTphVbtqQwgCOsHfeD4FrgeNPiQ0AjX0s=";
+        };
+      });
+      nodejs-26 = pkgs-nodejs.nodejs_26.override {
+        nodejs-slim = nodejs-26-slim;
+      };
       deno-src = pkgs-nodejs.fetchFromGitHub {
         owner = "denoland";
         repo = "deno";
