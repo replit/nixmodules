@@ -64,7 +64,40 @@
         system = "x86_64-linux";
         overlays = [ zig-overlay.overlays.default ];
       };
-      nodejs-22-slim = pkgs-nodejs.nodejs-slim_22.overrideAttrs (_: {
+      # Shared library security updates from the December 2026 Node.js security releases.
+      openssl-patched = pkgs-nodejs.openssl.overrideAttrs (_: {
+        version = "3.5.10";
+        src = pkgs-nodejs.fetchurl {
+          url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz";
+          hash = "sha256-gJxzAi372l3HxsaQjLg41Zy7rOYcAvTmtcvws8RWygM=";
+        };
+      });
+      llhttp-patched = pkgs-nodejs.llhttp.overrideAttrs (_: {
+        version = "9.5.0";
+        src = pkgs-nodejs.fetchFromGitHub {
+          owner = "nodejs";
+          repo = "llhttp";
+          tag = "release/v9.5.0";
+          hash = "sha256-5wLmxEb7Ow+Se02Y3RHegQMhOSsMfpHGoH0XwqJaJRk=";
+        };
+      });
+      zstd-patched = pkgs-nodejs.zstd.overrideAttrs (_: {
+        version = "1.6.0";
+        src = pkgs-nodejs.fetchFromGitHub {
+          owner = "facebook";
+          repo = "zstd";
+          tag = "v1.6.0";
+          hash = "sha256-bzIcrgp7uYeJ+LEv6Nb9Nd41jGfJvUvDZ0nxQBu5Tvo=";
+        };
+      });
+      nodejs-shared-deps = {
+        openssl = openssl-patched;
+        llhttp = llhttp-patched;
+        zstd = zstd-patched;
+      };
+      nodejs-22-slim = (pkgs-nodejs.nodejs-slim_22.override {
+        callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps);
+      }).overrideAttrs (_: {
         version = "22.24.0";
         src = pkgs-nodejs.fetchurl {
           url = "https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.xz";
@@ -84,7 +117,7 @@
         ];
       });
       nodejs-24-slim = (pkgs-nodejs.nodejs-slim_24.override {
-        callPackage = fn: args: pkgs-nodejs.callPackage fn (args // { brotli = brotli-patched; });
+        callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps // { brotli = brotli-patched; });
       }).overrideAttrs (_: {
         version = "24.24.0";
         src = pkgs-nodejs.fetchurl {
@@ -95,12 +128,17 @@
       nodejs-24 = pkgs-nodejs.nodejs_24.override {
         nodejs-slim = nodejs-24-slim;
       };
-      nodejs-26-slim = pkgs-nodejs.nodejs-slim_26.overrideAttrs (_: {
+      nodejs-26-slim = (pkgs-nodejs.nodejs-slim_26.override {
+        callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps);
+      }).overrideAttrs (old: {
         version = "26.15.0";
         src = pkgs-nodejs.fetchurl {
           url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz";
           hash = "sha256-tB5/ui1+yyXTphVbtqQwgCOsHfeD4FrgeNPiQ0AjX0s=";
         };
+        patches = map
+          (p: if builtins.baseNameOf (toString p) == "fix-libuv-1.53-support.patch" then ./patches/node26-fix-libuv-1.53-sockaddr.patch else p)
+          (old.patches or [ ]);
       });
       nodejs-26 = pkgs-nodejs.nodejs_26.override {
         nodejs-slim = nodejs-26-slim;
