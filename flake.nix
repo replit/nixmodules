@@ -81,7 +81,7 @@
           hash = "sha256-5wLmxEb7Ow+Se02Y3RHegQMhOSsMfpHGoH0XwqJaJRk=";
         };
       });
-      zstd-patched = pkgs-nodejs.zstd.overrideAttrs (_: {
+      zstd-patched = pkgs-nodejs.zstd.overrideAttrs (old: {
         version = "1.6.0";
         src = pkgs-nodejs.fetchFromGitHub {
           owner = "facebook";
@@ -89,6 +89,10 @@
           tag = "v1.6.0";
           hash = "sha256-bzIcrgp7uYeJ+LEv6Nb9Nd41jGfJvUvDZ0nxQBu5Tvo=";
         };
+        # man-fix.patch backports facebook/zstd#4302, which is already in 1.6.0.
+        patches = builtins.filter
+          (p: builtins.baseNameOf (toString p) != "man-fix.patch")
+          old.patches;
       });
       nodejs-shared-deps = {
         openssl = openssl-patched;
