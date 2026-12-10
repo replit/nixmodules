@@ -1,7 +1,7 @@
-{ system, bash, lib, bundle-image, revstring, coreutils, gnutar, pigz }:
+{ system, bash, lib, bundle-image, coreutils, gnutar, pigz }:
 
 derivation {
-  name = "nixmodules-${revstring}";
+  name = "nixmodules-bundle-image-tarball";
   builder = "${bash}/bin/bash";
   args = [ ./builder.sh ];
   inherit system;
