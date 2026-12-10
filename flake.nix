@@ -81,7 +81,7 @@
           hash = "sha256-5wLmxEb7Ow+Se02Y3RHegQMhOSsMfpHGoH0XwqJaJRk=";
         };
       });
-      zstd-patched = pkgs-nodejs.zstd.overrideAttrs (_: {
+      zstd-patched = pkgs-nodejs.zstd.overrideAttrs (old: {
         version = "1.6.0";
         src = pkgs-nodejs.fetchFromGitHub {
           owner = "facebook";
@@ -89,6 +89,16 @@
           tag = "v1.6.0";
           hash = "sha256-bzIcrgp7uYeJ+LEv6Nb9Nd41jGfJvUvDZ0nxQBu5Tvo=";
         };
+        # man-fix.patch backports facebook/zstd#4302, which is already in 1.6.0.
+        patches = builtins.filter
+          (p: builtins.baseNameOf (toString p) != "man-fix.patch")
+          old.patches;
+        # 1.6.0 moved the static-library check for tests out of CMakeLists.txt,
+        # so nixpkgs' postPatch no longer removes it.
+        postPatch = old.postPatch + ''
+          substituteInPlace build/cmake/CMakeModules/ZstdBuild.cmake \
+            --replace-fail 'message(SEND_ERROR "Static library required to build test suite")' ""
+        '';
       });
       nodejs-shared-deps = {
         openssl = openssl-patched;
@@ -118,12 +128,16 @@
       });
       nodejs-24-slim = (pkgs-nodejs.nodejs-slim_24.override {
         callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps // { brotli = brotli-patched; });
-      }).overrideAttrs (_: {
+      }).overrideAttrs (old: {
         version = "24.24.0";
         src = pkgs-nodejs.fetchurl {
           url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.xz";
           hash = "sha256-juRlK2EYLtN3DSDS0uOsnNq1cTKOvT8CiTWa4jkvu90=";
         };
+        # 24.24.0 assumes the bundled libuv 1.52, but builds against nixpkgs' libuv 1.53.
+        patches = (old.patches or [ ]) ++ [
+          (pkgs-nodejs.path + "/pkgs/development/web/nodejs/fix-libuv-1.53-support.patch")
+        ];
       });
       nodejs-24 = pkgs-nodejs.nodejs_24.override {
         nodejs-slim = nodejs-24-slim;
@@ -136,9 +150,12 @@
           url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz";
           hash = "sha256-tB5/ui1+yyXTphVbtqQwgCOsHfeD4FrgeNPiQ0AjX0s=";
         };
+        # gtest-integration-fix.patch backports nodejs/node#66735, which is already in 26.15.0.
         patches = map
           (p: if builtins.baseNameOf (toString p) == "fix-libuv-1.53-support.patch" then ./patches/node26-fix-libuv-1.53-sockaddr.patch else p)
-          (old.patches or [ ]);
+          (builtins.filter
+            (p: builtins.baseNameOf (toString p) != "gtest-integration-fix.patch")
+            (old.patches or [ ]));
       });
       nodejs-26 = pkgs-nodejs.nodejs_26.override {
         nodejs-slim = nodejs-26-slim;
