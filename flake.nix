@@ -269,22 +269,87 @@
         (id: _: self.packages.x86_64-linux."phony-oci-bundles.${id}")
         self.modules;
       lib.mkBundle = import ./pkgs/bundle/api.nix { inherit pkgs self; };
-      checks.x86_64-linux.module-shell = import ./pkgs/moduleit/tests.nix { inherit pkgs; };
-      checks.x86_64-linux.module-registry =
-        assert import ./scripts/module-registry-test.nix;
-        assert builtins.attrNames self.modules == builtins.attrNames self.deploymentModules;
-        assert builtins.attrNames self.activeModules == builtins.attrNames self.activeDeploymentModules;
-        assert builtins.all
-          (id:
-            builtins.hasAttr id self.modules
-            && builtins.hasAttr id self.deploymentModules
-            && !(builtins.hasAttr id self.activeModules)
-            && !(builtins.hasAttr id self.activeDeploymentModules))
-          [ "docker" "zig-0.11" ];
-        pkgs.writeText "module-registry-check" "ok";
-      checks.x86_64-linux.pip-user-site = pkgs.linkFarm "pip-user-site-check"
-        (pkgs.lib.mapAttrsToList (name: path: { inherit name path; })
-          (import ./pkgs/pip/tests.nix { inherit pkgs; }));
+      checks.x86_64-linux =
+        let
+          nixFiles = pkgs.lib.fileset.fileFilter (file: file.hasExt "nix") ./.;
+          nixAndShellFiles = pkgs.lib.fileset.fileFilter
+            (file: file.hasExt "nix" || file.hasExt "sh")
+            ./.;
+          inTreeNixFiles = pkgs.lib.fileset.difference nixFiles ./pkgs/mk-phony-ocis/default.nix;
+          bannedShellScriptFn = "writeShell" + "ScriptBin";
+          inTreePattern =
+            "builtins[.]get"
+            + "Flake|(^|[^[:alnum:]_])get"
+            + "Flake[[:space:]]|github:replit/"
+            + "nixmodules/";
+        in
+        {
+          format = pkgs.runCommand "nixmodules-format"
+            {
+              src = pkgs.lib.fileset.toSource {
+                root = ./.;
+                fileset = nixFiles;
+              };
+              nativeBuildInputs = [ pkgs.nixpkgs-fmt ];
+            }
+            ''
+              nixpkgs-fmt --check "$src"
+              touch "$out"
+            '';
+          no-write-shell-script-bin = pkgs.runCommand "nixmodules-no-write-shell-script-bin"
+            {
+              src = pkgs.lib.fileset.toSource {
+                root = ./.;
+                fileset = nixAndShellFiles;
+              };
+              nativeBuildInputs = [ pkgs.gnugrep ];
+            }
+            ''
+              if grep -rn -- ${pkgs.lib.escapeShellArg bannedShellScriptFn} "$src" | grep -v "Please use writeShellApplication"; then
+                echo "Please use writeShellApplication instead of ${bannedShellScriptFn}" >&2
+                exit 1
+              fi
+              touch "$out"
+            '';
+          in-tree-modules = pkgs.runCommand "nixmodules-in-tree-modules"
+            {
+              src = pkgs.lib.fileset.toSource {
+                root = ./.;
+                fileset = inTreeNixFiles;
+              };
+              nativeBuildInputs = [ pkgs.gnugrep ];
+            }
+            ''
+              if grep -rnE -- ${pkgs.lib.escapeShellArg inTreePattern} "$src"; then
+                echo "Module implementations must be defined in-tree, not imported from old nixmodules flakes" >&2
+                exit 1
+              fi
+              touch "$out"
+            '';
+          module-eval = pkgs.writeText "nixmodules-eval.json" (
+            builtins.unsafeDiscardStringContext (builtins.toJSON {
+              modules = self.modules;
+              deploymentModules = self.deploymentModules;
+              bundle = self.packages.x86_64-linux.bundle.drvPath;
+            })
+          );
+          module-shell = import ./pkgs/moduleit/tests.nix { inherit pkgs; };
+          module-registry =
+            assert import ./scripts/module-registry-test.nix;
+            assert builtins.attrNames self.modules == builtins.attrNames self.deploymentModules;
+            assert builtins.attrNames self.activeModules == builtins.attrNames self.activeDeploymentModules;
+            assert builtins.all
+              (id:
+                builtins.hasAttr id self.modules
+                && builtins.hasAttr id self.deploymentModules
+                && !(builtins.hasAttr id self.activeModules)
+                && !(builtins.hasAttr id self.activeDeploymentModules))
+              [ "docker" "zig-0.11" ];
+            pkgs.writeText "module-registry-check" "ok";
+          pip-user-site = pkgs.linkFarm "pip-user-site-check"
+            (pkgs.lib.mapAttrsToList (name: path: { inherit name path; })
+              (import ./pkgs/pip/tests.nix { inherit pkgs; }));
+        };
       devShells.x86_64-linux.default = pkgs.mkShell {
         packages = with pkgs; [
           python310

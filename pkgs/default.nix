@@ -47,7 +47,7 @@ let
     }:
     pkgs.callPackage ./bundle-image {
       bundle = bundle-fn { inherit moduleIds; };
-      inherit revstring diskName;
+      inherit diskName;
     };
 
 in
@@ -55,7 +55,7 @@ rec {
   default = moduleit;
   moduleit = pkgs.callPackage ./moduleit { };
 
-  nixmodules-mirror-inputs = pkgs.linkFarm "nixmodules-mirror-inputs-${revstring_long}" [
+  nixmodules-mirror-inputs = pkgs.linkFarm "nixmodules-mirror-inputs" [
     {
       name = "development";
       path = bundle;
@@ -95,7 +95,7 @@ rec {
   bundle-image = bundle-squashfs-fn { };
 
   # For prod use: builds the Nixmodules disk image
-  bundle-image-tarball = pkgs.callPackage ./bundle-image-tarball { inherit bundle-image revstring; };
+  bundle-image-tarball = pkgs.callPackage ./bundle-image-tarball { inherit bundle-image; };
 
   disk-script = pkgs.callPackage ./disk-script {
     inherit bundle;
