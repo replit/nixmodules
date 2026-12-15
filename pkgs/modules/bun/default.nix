@@ -29,7 +29,7 @@ in
       runFileScript = "${bun-wrapped}/bin/bun";
     })
     (import ../typescript-language-server {
-      nodepkgs = pkgs.nodePackages;
+      nodepkgs = pkgs;
     })
   ];
 

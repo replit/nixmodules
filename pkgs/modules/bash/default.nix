@@ -17,7 +17,7 @@
     language = "bash";
     extensions = [ ".sh" ".bash" ];
 
-    start = "${pkgs.nodePackages.bash-language-server}/bin/bash-language-server start";
+    start = "${pkgs.bash-language-server}/bin/bash-language-server start";
   };
 }
 

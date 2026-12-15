@@ -1,7 +1,5 @@
 { pkgs
-, pkgs-23_05
 , pkgs-24_11
-, pkgs-25_05
 , pkgs-master
 , pkgs-staging
 , nodejs-22
@@ -22,13 +20,13 @@ let
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-23_05 pkgs-24_11;
+      inherit pkgs-24_11;
     };
   mkDeploymentModule =
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-23_05 pkgs-24_11;
+      inherit pkgs-24_11;
       deployment = true;
     };
   apply-upgrade-map = import ../upgrade-map;
@@ -47,12 +45,6 @@ let
   ];
 
   modulesList = [
-    (import ./python {
-      python = pkgs.python310;
-      pypkgs = pkgs.python310Packages;
-      inherit uv;
-      buildGoModule = buildGo126Module;
-    })
     (import ./python {
       python = pkgs.python311;
       pypkgs = pkgs.python311Packages;
@@ -100,16 +92,14 @@ let
     })
     (import ./go {
       go = go_1_26;
-      gopls = pkgs.gopls.override {
-        buildGoLatestModule = buildGo126Module;
-      };
+      gopls = pkgs.gopls;
     })
 
     (import ./rust "stable")
     (import ./rust "latest")
 
     (import ./angular {
-      nodejs = pkgs.nodejs_20;
+      nodejs = pkgs-master.nodejs_20;
     })
     (import ./angular {
       nodejs = nodejs-24;
@@ -148,10 +138,10 @@ let
       php = pkgs-php.php84;
     })
     (import ./postgresql {
-      postgresql = pkgs-25_05.postgresql_16;
+      postgresql = pkgs.postgresql_16;
     })
     (import ./postgresql {
-      postgresql = pkgs-25_05.postgresql_17;
+      postgresql = pkgs.postgresql_17;
     })
     (import ./qbasic)
     (import ./R)
@@ -165,16 +155,16 @@ let
       # that are installed into the Rails template. TODO: have a way of detecting
       # an upgrade and re-installing gems.
       let
-        ruby_3_2_2 = pkgs.mkRuby {
-          version = pkgs.mkRubyVersion "3" "2" "2" "";
-          hash = "sha256-lsV1WIcaZ0jeW8nydOk/S1qtBs2PN776Do2U57ikI7w=";
+        ruby_3_2_11 = pkgs.mkRuby {
+          version = pkgs.mkRubyVersion "3" "2" "11" "";
+          hash = "sha256-s+6r1mNvM0Ux2z/9wyKesF5SR0DmyE/cBDcgVzzy+LI=";
           cargoHash = "sha256-CMVx5/+ugDNEuLAvyPN0nGHwQw6RXyfRsMO9I+kyZpk=";
         };
-        rubyPackages_3_2_2 = pkgs.lib.attrsets.recurseIntoAttrs ruby_3_2_2.gems;
+        rubyPackages_3_2_11 = pkgs.lib.attrsets.recurseIntoAttrs ruby_3_2_11.gems;
       in
       (import ./ruby {
-        ruby = ruby_3_2_2;
-        rubyPackages = rubyPackages_3_2_2;
+        ruby = ruby_3_2_11;
+        rubyPackages = rubyPackages_3_2_11;
       })
     )
     (import ./swift)
@@ -182,14 +172,14 @@ let
       nodejs = nodejs-24;
     })
     (import ./vue {
-      nodejs = pkgs.nodejs_20;
+      nodejs = pkgs-master.nodejs_20;
     })
     (import ./web)
     (import ./hermit {
       buildGoModule = buildGo126Module;
     })
     (import ./typescript-language-server {
-      nodepkgs = pkgs.nodePackages;
+      nodepkgs = pkgs;
     })
     (import ./replit-rtld-loader)
     (import ./graphite-cli)

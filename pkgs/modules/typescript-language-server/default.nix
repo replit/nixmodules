@@ -2,6 +2,7 @@
 { pkgs, lib, ... }:
 let
   inherit (nodepkgs) typescript-language-server;
+  typescript = nodepkgs.typescript_5 or nodepkgs.typescript;
 in
 {
   id = lib.mkDefault "typescript-language-server";
@@ -19,7 +20,7 @@ in
     initializationOptions = {
       disableAutomaticTypingAcquisition = true;
       maxTsServerMemory = 1536;
-      tsserver.fallbackPath = "${nodepkgs.typescript}/lib/node_modules/typescript/lib";
+      tsserver.fallbackPath = "${typescript}/lib/node_modules/typescript/lib";
     };
 
     extensions = [ ".js" ".jsx" ".ts" ".tsx" ".mjs" ".mts" ".cjs" ".cts" ".es6" ".json" ];

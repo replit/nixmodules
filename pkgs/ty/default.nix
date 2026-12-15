@@ -3,6 +3,9 @@
 , rustPlatform
 , fetchFromGitHub
 , installShellFiles
+, pkg-config
+, rust-jemalloc-sys
+, zstd
 , buildPackages
 , versionCheckHook
 , nix-update-script
@@ -32,7 +35,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-NaWWX6EAVkEg/KQ+Up0t2fh/24fnTo6i5dDZoOWErjg=";
 
-  nativeBuildInputs = [ installShellFiles ];
+  nativeBuildInputs = [
+    installShellFiles
+    pkg-config
+  ];
+
+  buildInputs = [
+    rust-jemalloc-sys
+    zstd
+  ];
 
   preCheck = ''
     export CARGO_BIN_EXE_ty="$PWD"/target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/ty

@@ -1,8 +1,6 @@
 {
   description = "Nix expressions for defining Replit development environments";
-  inputs.nixpkgs-23_05.url = "github:nixos/nixpkgs/nixos-23.05";
   inputs.nixpkgs-24_11.url = "github:nixos/nixpkgs/nixos-24.11";
-  inputs.nixpkgs-25_05.url = "github:nixos/nixpkgs/nixos-25.05";
   inputs.nixpkgs-master.url = "github:nixos/nixpkgs/master";
   inputs.nixpkgs-staging.url = "github:nixos/nixpkgs/staging-next";
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -14,39 +12,41 @@
   inputs.zig-overlay.inputs.nixpkgs.follows = "nixpkgs-zig";
   inputs.fenix.url = "github:nix-community/fenix";
   inputs.fenix.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.nil.url = "github:oxalica/nil";
-  inputs.nil.inputs.nixpkgs.follows = "nixpkgs";
   inputs.prybar.url = "github:replit/prybar";
   inputs.prybar.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.java-language-server.url = "github:replit/java-language-server";
-  inputs.java-language-server.inputs.nixpkgs.follows = "nixpkgs-23_05";
   inputs.ztoc-rs.url = "github:replit/ztoc-rs";
   inputs.ztoc-rs.inputs.nixpkgs.follows = "nixpkgs";
   inputs.replit-rtld-loader.url = "github:replit/replit_rtld_loader";
   inputs.replit-rtld-loader.inputs.nixpkgs.follows = "nixpkgs";
 
-  outputs = { self, nixpkgs, nixpkgs-23_05, nixpkgs-24_11, nixpkgs-25_05, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, java-language-server, nil, fenix, replit-rtld-loader, ... }:
+  outputs = { self, nixpkgs, nixpkgs-24_11, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, fenix, replit-rtld-loader, ... }:
     let
       mkPkgs = nixpkgs-spec: system: import nixpkgs-spec {
         inherit system;
         overlays = [
           self.overlays.default
           prybar.overlays.default
-          java-language-server.overlays.default
-          nil.overlays.default
           fenix.overlays.default
-          replit-rtld-loader.overlays.default
+          (final: _: {
+            replit-rtld-loader = final.stdenv.mkDerivation {
+              pname = "replit_rtld_loader";
+              version = "1";
+              src = replit-rtld-loader;
+              installPhase = ''
+                mkdir $out
+                mv rtld_loader.so $out/
+              '';
+            };
+          })
         ];
         # replbox and databricks-cli have unfree licenses
         config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [
-          "@replit/replbox"
+          "replbox"
           "databricks-cli"
         ];
       };
 
-      pkgs-23_05 = mkPkgs nixpkgs-23_05 "x86_64-linux";
       pkgs-24_11 = mkPkgs nixpkgs-24_11 "x86_64-linux";
-      pkgs-25_05 = mkPkgs nixpkgs-25_05 "x86_64-linux";
       # TODO: once nodejs update lands in unstable, switch to that
       pkgs-master = mkPkgs nixpkgs-master "x86_64-linux";
       pkgs-staging = mkPkgs nixpkgs-staging "x86_64-linux";
@@ -180,45 +180,17 @@
       });
       uv = pkgs-nodejs.uv;
 
-      patched-unstable = nixpkgs.legacyPackages.x86_64-linux.applyPatches {
-        name = "nixpkgs-unstable-patched";
-        src = nixpkgs;
-        patches = [
-          # rexml broke solargraph at some point in the past.
-          # Attempting to run:
-          #   echo 'x = (5 + "hey")' > main.rb
-          #   /nix/store/.../ruby /nix/store/.../bin/solargraph typecheck main.rb
-          # curently emits a bunch of "Unrecognized RBS type:" warnings, followed by
-          # "0 problems found."
-          # This patch used to apply, but even when massaged to apply to the
-          # current unstable HEAD, still produces the same result:
-          # ./patches/rexml.patch
-        ];
-      };
-
-      basePkgs = mkPkgs patched-unstable "x86_64-linux";
-      pkgs = basePkgs.extend (final: _: {
-        # Keep .NET's build-only Node dependency from invalidating cached SDKs.
+      basePkgs = mkPkgs nixpkgs "x86_64-linux";
+      pkgs = basePkgs.extend (_: _: {
+        # Keep build-only Node dependencies from invalidating cached toolchains.
         dotnetCorePackages = basePkgs.dotnetCorePackages;
+        swift = basePkgs.swift;
         nodejs-slim = nodejs-24-slim;
-        nodejs = nodejs-24 // {
-          # The base nixpkgs nodePackages alias requires the older pkgs passthru.
-          pkgs = final.callPackage "${nixpkgs}/pkgs/development/node-packages" {
-            nodejs = final.nodejs;
-          };
-        };
+        nodejs = nodejs-24;
       });
-      pkgs-aarch64-darwin = mkPkgs patched-unstable "aarch64-darwin";
-      go_1_26 = pkgs.go_1_26.overrideAttrs (finalAttrs: _: {
-        version = "1.26.11";
-        src = pkgs.fetchurl {
-          url = "https://go.dev/dl/go${finalAttrs.version}.src.tar.gz";
-          hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
-        };
-      });
-      buildGo126Module = pkgs.buildGo126Module.override {
-        go = go_1_26;
-      };
+      pkgs-aarch64-darwin = mkPkgs nixpkgs "aarch64-darwin";
+      go_1_26 = pkgs.go_1_26;
+      buildGo126Module = pkgs.buildGo126Module;
     in
     {
       overlays.default = final: prev: {
@@ -352,7 +324,7 @@
         };
       devShells.x86_64-linux.default = pkgs.mkShell {
         packages = with pkgs; [
-          python310
+          python311
           pigz
           coreutils
           findutils
@@ -364,9 +336,7 @@
     } // (
       import ./pkgs/modules {
         inherit pkgs;
-        inherit pkgs-23_05;
         inherit pkgs-24_11;
-        inherit pkgs-25_05;
         inherit pkgs-master;
         inherit pkgs-staging;
         inherit deno uv;

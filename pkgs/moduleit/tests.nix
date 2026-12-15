@@ -46,7 +46,6 @@ let
   };
   mkModule = deployment: configPath: pkgs.callPackage ./entrypoint.nix {
     inherit deployment configPath;
-    pkgs-23_05 = pkgs;
     pkgs-24_11 = pkgs;
   };
   development = mkModule false definition;

@@ -7,7 +7,7 @@
 
   imports = [
     (import ../typescript-language-server {
-      nodepkgs = pkgs.nodePackages;
+      nodepkgs = pkgs;
     })
   ];
 
@@ -16,7 +16,7 @@
     language = "html";
     extensions = [ ".html" ];
 
-    start = "${pkgs.nodePackages.vscode-langservers-extracted}/bin/vscode-html-language-server --stdio";
+    start = "${pkgs.vscode-langservers-extracted}/bin/vscode-html-language-server --stdio";
 
     initializationOptions = {
       enable = true;
@@ -67,7 +67,7 @@
     language = "css";
     extensions = [ ".css" ".less" ".scss" ];
 
-    start = "${pkgs.nodePackages.vscode-langservers-extracted}/bin/vscode-css-language-server --stdio";
+    start = "${pkgs.vscode-langservers-extracted}/bin/vscode-css-language-server --stdio";
 
     initializationOptions = {
       provideFormatter = true;

@@ -17,6 +17,6 @@ let
     '');
 in
 pkgs.lib.listToAttrs (
-  map (mkTest "legacy") [ pkgs.python310 pkgs.python311 pkgs.python312 ]
+  map (mkTest "legacy") [ pkgs.python311 pkgs.python312 ]
   ++ map (mkTest "base") [ pkgs.python311 pkgs.python312 pkgs.python313 ]
 )

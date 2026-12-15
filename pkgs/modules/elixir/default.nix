@@ -1,7 +1,8 @@
 { pkgs, lib, ... }:
 
 let
-  elixir-version = builtins.replaceStrings [ "." ] [ "_" ] (lib.versions.majorMinor "${pkgs.elixir.version}");
+  inherit (pkgs.beamMinimalPackages) elixir elixir-ls;
+  elixir-version = builtins.replaceStrings [ "." ] [ "_" ] (lib.versions.majorMinor "${elixir.version}");
 in
 
 {
@@ -13,20 +14,20 @@ in
   '';
 
   replit.packages = [
-    pkgs.elixir
-    pkgs.elixir-ls
+    elixir
+    elixir-ls
   ];
 
   replit.runners.elixir = {
     name = "mix run";
     language = "elixir";
-    start = "${pkgs.elixir}/bin/mix run";
+    start = "${elixir}/bin/mix run";
   };
 
   replit.dev.languageServers.elixir = {
     name = "Elixir Language Server (ElixirLS)";
     language = "elixir";
-    start = "${pkgs.elixir-ls}/bin/elixir-ls";
+    start = "${elixir-ls}/bin/elixir-ls";
   };
 
   replit.env = {
