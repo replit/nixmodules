@@ -94,9 +94,7 @@ let
     })
     (import ./go {
       go = go_1_26;
-      gopls = pkgs.gopls.override {
-        buildGoLatestModule = buildGo126Module;
-      };
+      gopls = pkgs.gopls;
     })
 
     (import ./rust "stable")
