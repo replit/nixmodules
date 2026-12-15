@@ -2,7 +2,6 @@
   description = "Nix expressions for defining Replit development environments";
   inputs.nixpkgs-23_05.url = "github:nixos/nixpkgs/nixos-23.05";
   inputs.nixpkgs-24_11.url = "github:nixos/nixpkgs/nixos-24.11";
-  inputs.nixpkgs-25_05.url = "github:nixos/nixpkgs/nixos-25.05";
   inputs.nixpkgs-master.url = "github:nixos/nixpkgs/master";
   inputs.nixpkgs-staging.url = "github:nixos/nixpkgs/staging-next";
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -23,7 +22,7 @@
   inputs.replit-rtld-loader.url = "github:replit/replit_rtld_loader";
   inputs.replit-rtld-loader.inputs.nixpkgs.follows = "nixpkgs";
 
-  outputs = { self, nixpkgs, nixpkgs-23_05, nixpkgs-24_11, nixpkgs-25_05, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, java-language-server, fenix, replit-rtld-loader, ... }:
+  outputs = { self, nixpkgs, nixpkgs-23_05, nixpkgs-24_11, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, java-language-server, fenix, replit-rtld-loader, ... }:
     let
       mkPkgs = nixpkgs-spec: system: import nixpkgs-spec {
         inherit system;
@@ -53,7 +52,6 @@
 
       pkgs-23_05 = mkPkgs nixpkgs-23_05 "x86_64-linux";
       pkgs-24_11 = mkPkgs nixpkgs-24_11 "x86_64-linux";
-      pkgs-25_05 = mkPkgs nixpkgs-25_05 "x86_64-linux";
       # TODO: once nodejs update lands in unstable, switch to that
       pkgs-master = mkPkgs nixpkgs-master "x86_64-linux";
       pkgs-staging = mkPkgs nixpkgs-staging "x86_64-linux";
@@ -344,7 +342,6 @@
         inherit pkgs;
         inherit pkgs-23_05;
         inherit pkgs-24_11;
-        inherit pkgs-25_05;
         inherit pkgs-master;
         inherit pkgs-staging;
         inherit deno uv;
