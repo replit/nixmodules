@@ -8,7 +8,6 @@ let
   revstring = builtins.substring 0 7 revstring_long;
 
   dev-module-ids = [
-    "python-3.10"
     "python-3.11"
     "nodejs-20"
     "nodejs-22"

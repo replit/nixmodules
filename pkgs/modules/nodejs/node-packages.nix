@@ -1,15 +1,16 @@
 { pkgs, nodejs }:
 let
-  typescript = pkgs.typescript.override {
+  typescript = pkgs.typescript_5.override {
     buildNpmPackage = pkgs.buildNpmPackage.override { inherit nodejs; };
   };
 in
-(pkgs.nodePackages.override { inherit nodejs; }) // {
-  pnpm = pkgs.pnpm.override { inherit nodejs; };
+{
+  inherit (pkgs) pnpm;
   yarn = pkgs.yarn.override { inherit nodejs; };
   prettier = pkgs.prettier.override { inherit nodejs; };
   inherit typescript;
   typescript-language-server = pkgs.typescript-language-server.override {
-    inherit nodejs typescript;
+    inherit nodejs;
+    typescript_5 = typescript;
   };
 }

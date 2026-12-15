@@ -20,6 +20,13 @@ let
     inherit pkgs buildGoModule python python-ld-library-path;
   };
 
+  # nixpkgs sphinx 9 dropped Python 3.11, breaking python311-bound Poetry eval.
+  poetry =
+    if lib.versionOlder python.version "3.12" then
+      pkgs.poetry
+    else
+      pkgs.poetry.override { python3 = python; };
+
 in
 {
   id = "python-base-${pythonVersion}";
@@ -34,7 +41,7 @@ in
   replit.packages = [
     binary-wrapped-python
     (pypkgs.callPackage ../../pip { })
-    (pkgs.poetry.override { python3 = python; })
+    poetry
     uv
   ];
 

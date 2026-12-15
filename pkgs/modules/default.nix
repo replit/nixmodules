@@ -48,12 +48,6 @@ let
 
   modulesList = [
     (import ./python {
-      python = pkgs.python310;
-      pypkgs = pkgs.python310Packages;
-      inherit uv;
-      buildGoModule = buildGo126Module;
-    })
-    (import ./python {
       python = pkgs.python311;
       pypkgs = pkgs.python311Packages;
       inherit uv;
@@ -109,7 +103,7 @@ let
     (import ./rust "latest")
 
     (import ./angular {
-      nodejs = pkgs.nodejs_20;
+      nodejs = pkgs-master.nodejs_20;
     })
     (import ./angular {
       nodejs = nodejs-24;
@@ -182,14 +176,14 @@ let
       nodejs = nodejs-24;
     })
     (import ./vue {
-      nodejs = pkgs.nodejs_20;
+      nodejs = pkgs-master.nodejs_20;
     })
     (import ./web)
     (import ./hermit {
       buildGoModule = buildGo126Module;
     })
     (import ./typescript-language-server {
-      nodepkgs = pkgs.nodePackages;
+      nodepkgs = pkgs;
     })
     (import ./replit-rtld-loader)
     (import ./graphite-cli)

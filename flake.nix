@@ -35,11 +35,21 @@
           java-language-server.overlays.default
           nil.overlays.default
           fenix.overlays.default
-          replit-rtld-loader.overlays.default
+          (final: _: {
+            replit-rtld-loader = final.stdenv.mkDerivation {
+              pname = "replit_rtld_loader";
+              version = "1";
+              src = replit-rtld-loader;
+              installPhase = ''
+                mkdir $out
+                mv rtld_loader.so $out/
+              '';
+            };
+          })
         ];
         # replbox and databricks-cli have unfree licenses
         config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [
-          "@replit/replbox"
+          "replbox"
           "databricks-cli"
         ];
       };
@@ -197,28 +207,15 @@
       };
 
       basePkgs = mkPkgs patched-unstable "x86_64-linux";
-      pkgs = basePkgs.extend (final: _: {
+      pkgs = basePkgs.extend (_: _: {
         # Keep .NET's build-only Node dependency from invalidating cached SDKs.
         dotnetCorePackages = basePkgs.dotnetCorePackages;
         nodejs-slim = nodejs-24-slim;
-        nodejs = nodejs-24 // {
-          # The base nixpkgs nodePackages alias requires the older pkgs passthru.
-          pkgs = final.callPackage "${nixpkgs}/pkgs/development/node-packages" {
-            nodejs = final.nodejs;
-          };
-        };
+        nodejs = nodejs-24;
       });
       pkgs-aarch64-darwin = mkPkgs patched-unstable "aarch64-darwin";
-      go_1_26 = pkgs.go_1_26.overrideAttrs (finalAttrs: _: {
-        version = "1.26.11";
-        src = pkgs.fetchurl {
-          url = "https://go.dev/dl/go${finalAttrs.version}.src.tar.gz";
-          hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
-        };
-      });
-      buildGo126Module = pkgs.buildGo126Module.override {
-        go = go_1_26;
-      };
+      go_1_26 = pkgs.go_1_26;
+      buildGo126Module = pkgs.buildGo126Module;
     in
     {
       overlays.default = final: prev: {
@@ -352,7 +349,7 @@
         };
       devShells.x86_64-linux.default = pkgs.mkShell {
         packages = with pkgs; [
-          python310
+          python311
           pigz
           coreutils
           findutils
