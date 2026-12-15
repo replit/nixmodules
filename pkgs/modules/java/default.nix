@@ -15,7 +15,7 @@ let
     text = ''
       # Allow setting this env var to diagnose the lsp
       if [[ -n "''${JAVA_LANGUAGE_SERVER_LOG-}" ]]; then
-        ${java-language-server}/bin/java-language-server --logFile "$JAVA_LANGUAGE_SERVER_LOG"
+        ${java-language-server}/bin/java-language-server 2>> "$JAVA_LANGUAGE_SERVER_LOG"
       else
         ${java-language-server}/bin/java-language-server
       fi
