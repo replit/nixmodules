@@ -1,6 +1,5 @@
 {
   description = "Nix expressions for defining Replit development environments";
-  inputs.nixpkgs-23_05.url = "github:nixos/nixpkgs/nixos-23.05";
   inputs.nixpkgs-24_11.url = "github:nixos/nixpkgs/nixos-24.11";
   inputs.nixpkgs-master.url = "github:nixos/nixpkgs/master";
   inputs.nixpkgs-staging.url = "github:nixos/nixpkgs/staging-next";
@@ -15,21 +14,18 @@
   inputs.fenix.inputs.nixpkgs.follows = "nixpkgs";
   inputs.prybar.url = "github:replit/prybar";
   inputs.prybar.inputs.nixpkgs.follows = "nixpkgs";
-  inputs.java-language-server.url = "github:replit/java-language-server";
-  inputs.java-language-server.inputs.nixpkgs.follows = "nixpkgs-23_05";
   inputs.ztoc-rs.url = "github:replit/ztoc-rs";
   inputs.ztoc-rs.inputs.nixpkgs.follows = "nixpkgs";
   inputs.replit-rtld-loader.url = "github:replit/replit_rtld_loader";
   inputs.replit-rtld-loader.inputs.nixpkgs.follows = "nixpkgs";
 
-  outputs = { self, nixpkgs, nixpkgs-23_05, nixpkgs-24_11, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, java-language-server, fenix, replit-rtld-loader, ... }:
+  outputs = { self, nixpkgs, nixpkgs-24_11, nixpkgs-master, nixpkgs-staging, nixpkgs-nodejs, nixpkgs-php, nixpkgs-docker, nixpkgs-zig, zig-overlay, prybar, fenix, replit-rtld-loader, ... }:
     let
       mkPkgs = nixpkgs-spec: system: import nixpkgs-spec {
         inherit system;
         overlays = [
           self.overlays.default
           prybar.overlays.default
-          java-language-server.overlays.default
           fenix.overlays.default
           (final: _: {
             replit-rtld-loader = final.stdenv.mkDerivation {
@@ -50,7 +46,6 @@
         ];
       };
 
-      pkgs-23_05 = mkPkgs nixpkgs-23_05 "x86_64-linux";
       pkgs-24_11 = mkPkgs nixpkgs-24_11 "x86_64-linux";
       # TODO: once nodejs update lands in unstable, switch to that
       pkgs-master = mkPkgs nixpkgs-master "x86_64-linux";
@@ -187,8 +182,9 @@
 
       basePkgs = mkPkgs nixpkgs "x86_64-linux";
       pkgs = basePkgs.extend (_: _: {
-        # Keep .NET's build-only Node dependency from invalidating cached SDKs.
+        # Keep build-only Node dependencies from invalidating cached toolchains.
         dotnetCorePackages = basePkgs.dotnetCorePackages;
+        swift = basePkgs.swift;
         nodejs-slim = nodejs-24-slim;
         nodejs = nodejs-24;
       });
@@ -340,7 +336,6 @@
     } // (
       import ./pkgs/modules {
         inherit pkgs;
-        inherit pkgs-23_05;
         inherit pkgs-24_11;
         inherit pkgs-master;
         inherit pkgs-staging;

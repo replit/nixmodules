@@ -1,15 +1,12 @@
-{ pkgs-23_05, lib, ... }:
+{ pkgs, lib, ... }:
 
 let
-  pkgs = pkgs-23_05;
-
-  graalvm = pkgs.graalvm19-ce;
+  graalvm = pkgs.graalvmPackages.graalvm-ce;
+  maven = pkgs.maven.override { jdk_headless = graalvm; };
 
   short-graalvm-version = lib.versions.majorMinor graalvm.version;
 
   graal-compile-command = "${graalvm}/bin/javac -classpath .:target/dependency/* -d . $(find . -type f -name '*.java')";
-
-  jdt-language-server = pkgs.callPackage ../../jdt-language-server { };
 
   java-language-server = pkgs.java-language-server;
 
@@ -36,7 +33,7 @@ in
 
   replit.packages = [
     graalvm
-    pkgs.maven
+    maven
   ];
 
   replit.runners.graal = {

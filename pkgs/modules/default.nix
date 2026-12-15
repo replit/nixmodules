@@ -1,5 +1,4 @@
 { pkgs
-, pkgs-23_05
 , pkgs-24_11
 , pkgs-master
 , pkgs-staging
@@ -21,13 +20,13 @@ let
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-23_05 pkgs-24_11;
+      inherit pkgs-24_11;
     };
   mkDeploymentModule =
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-23_05 pkgs-24_11;
+      inherit pkgs-24_11;
       deployment = true;
     };
   apply-upgrade-map = import ../upgrade-map;

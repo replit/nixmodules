@@ -1,5 +1,4 @@
 { pkgs ? import <nixpkgs-unstable> { }
-, pkgs-23_05 ? import <nixpkgs-stable-23_05> { }
 , pkgs-24_11 ? import <nixpkgs-stable-24_11> { }
 , configPath
 , deployment ? false
@@ -11,7 +10,7 @@ let
       (import ./module-definition.nix)
     ];
     specialArgs = {
-      inherit pkgs pkgs-23_05 pkgs-24_11;
+      inherit pkgs pkgs-24_11;
       pkgs-unstable = pkgs;
       modulesPath = builtins.toString ./.;
     };
