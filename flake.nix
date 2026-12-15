@@ -115,6 +115,28 @@
         llhttp = llhttp-patched;
         zstd = zstd-patched;
       };
+      # Node 20.20.2 bundles Brotli 1.1.0; link against Brotli 1.2.1 via --shared-brotli.
+      brotli-1_2_1 = pkgs-master.brotli.overrideAttrs (_: {
+        version = "1.2.1";
+        src = pkgs-master.fetchFromGitHub {
+          owner = "google";
+          repo = "brotli";
+          tag = "v1.2.1";
+          hash = "sha256-llY72cYffDv0ugsH0p89xIPEbElV4L8u7U/Fe8hT3gI=";
+        };
+      });
+      nodejs-20 = pkgs-master.nodejs_20.overrideAttrs (old: {
+        version = "20.20.2";
+        src = pkgs-master.fetchurl {
+          url = "https://nodejs.org/dist/v20.20.2/node-v20.20.2.tar.xz";
+          hash = "sha256-eu6s24WCmeCaPgUQ1LuLJmkjiUqeOsAFi6idTs9KTMo=";
+        };
+        buildInputs = old.buildInputs ++ [ brotli-1_2_1 ];
+        configureFlags = old.configureFlags ++ [
+          "--shared-brotli"
+          "--shared-brotli-libpath=${pkgs-master.lib.getLib brotli-1_2_1}/lib"
+        ];
+      });
       nodejs-22-slim = (pkgs-nodejs.nodejs-slim_22.override {
         callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps);
       }).overrideAttrs (_: {
@@ -348,10 +370,9 @@
         inherit pkgs-23_05;
         inherit pkgs-24_11;
         inherit pkgs-25_05;
-        inherit pkgs-master;
         inherit pkgs-staging;
         inherit deno uv;
-        inherit nodejs-22 nodejs-24 nodejs-26;
+        inherit nodejs-20 nodejs-22 nodejs-24 nodejs-26;
         inherit go_1_26 buildGo126Module;
         inherit pkgs-php;
         inherit pkgs-docker pkgs-zig;

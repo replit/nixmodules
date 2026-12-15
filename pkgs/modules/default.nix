@@ -2,8 +2,8 @@
 , pkgs-23_05
 , pkgs-24_11
 , pkgs-25_05
-, pkgs-master
 , pkgs-staging
+, nodejs-20
 , nodejs-22
 , nodejs-24
 , nodejs-26
@@ -81,7 +81,7 @@ let
     (import ./ruff)
 
     (import ./nodejs {
-      nodejs = pkgs-master.nodejs_20;
+      nodejs = nodejs-20;
     })
     (import ./nodejs {
       nodejs = nodejs-22;
@@ -103,7 +103,7 @@ let
     (import ./rust "latest")
 
     (import ./angular {
-      nodejs = pkgs-master.nodejs_20;
+      nodejs = nodejs-20;
     })
     (import ./angular {
       nodejs = nodejs-24;
@@ -176,7 +176,7 @@ let
       nodejs = nodejs-24;
     })
     (import ./vue {
-      nodejs = pkgs-master.nodejs_20;
+      nodejs = nodejs-20;
     })
     (import ./web)
     (import ./hermit {
