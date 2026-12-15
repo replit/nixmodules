@@ -153,26 +153,6 @@
         "type": "github"
       }
     },
-    "java-language-server": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-23_05"
-        ]
-      },
-      "locked": {
-        "lastModified": 1746485018,
-        "narHash": "sha256-tH5YuiJYzlLkeJE0VgTaDiM4/0okqffd52hPRaKwfpU=",
-        "owner": "replit",
-        "repo": "java-language-server",
-        "rev": "196dc4fd27a35abb6ce3381034bca1dcdb32317b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "replit",
-        "repo": "java-language-server",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797227151,
@@ -189,22 +169,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-23_05": {
-      "locked": {
-        "lastModified": 1704290814,
-        "narHash": "sha256-LWvKHp7kGxk/GEtlrGYV68qIvPHkU9iToomNFGagixU=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "70bdadeb94ffc8806c0570eb5c2695ad29f0e421",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-23.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-24_11": {
       "locked": {
         "lastModified": 1751274312,
@@ -217,22 +181,6 @@
       "original": {
         "owner": "nixos",
         "ref": "nixos-24.11",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-25_05": {
-      "locked": {
-        "lastModified": 1763334038,
-        "narHash": "sha256-LBVOyaH6NFzQ3X/c6vfMZ9k4SV2ofhpxeL9YnhHNJQQ=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "4c8cdd5b1a630e8f72c9dd9bf582b1afb3127d2c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-25.05",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -377,11 +325,8 @@
     "root": {
       "inputs": {
         "fenix": "fenix",
-        "java-language-server": "java-language-server",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-23_05": "nixpkgs-23_05",
         "nixpkgs-24_11": "nixpkgs-24_11",
-        "nixpkgs-25_05": "nixpkgs-25_05",
         "nixpkgs-docker": "nixpkgs-docker",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-nodejs": "nixpkgs-nodejs",

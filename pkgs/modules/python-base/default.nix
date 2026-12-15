@@ -1,5 +1,5 @@
 { python, pypkgs, uv, buildGoModule }:
-{ pkgs-unstable, pkgs-23_05, lib, ... }:
+{ pkgs-unstable, lib, ... }:
 let
   pythonVersion = lib.versions.majorMinor python.version;
 
