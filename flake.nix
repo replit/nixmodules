@@ -190,30 +190,14 @@
       });
       uv = pkgs-nodejs.uv;
 
-      patched-unstable = nixpkgs.legacyPackages.x86_64-linux.applyPatches {
-        name = "nixpkgs-unstable-patched";
-        src = nixpkgs;
-        patches = [
-          # rexml broke solargraph at some point in the past.
-          # Attempting to run:
-          #   echo 'x = (5 + "hey")' > main.rb
-          #   /nix/store/.../ruby /nix/store/.../bin/solargraph typecheck main.rb
-          # curently emits a bunch of "Unrecognized RBS type:" warnings, followed by
-          # "0 problems found."
-          # This patch used to apply, but even when massaged to apply to the
-          # current unstable HEAD, still produces the same result:
-          # ./patches/rexml.patch
-        ];
-      };
-
-      basePkgs = mkPkgs patched-unstable "x86_64-linux";
+      basePkgs = mkPkgs nixpkgs "x86_64-linux";
       pkgs = basePkgs.extend (_: _: {
         # Keep .NET's build-only Node dependency from invalidating cached SDKs.
         dotnetCorePackages = basePkgs.dotnetCorePackages;
         nodejs-slim = nodejs-24-slim;
         nodejs = nodejs-24;
       });
-      pkgs-aarch64-darwin = mkPkgs patched-unstable "aarch64-darwin";
+      pkgs-aarch64-darwin = mkPkgs nixpkgs "aarch64-darwin";
       go_1_26 = pkgs.go_1_26;
       buildGo126Module = pkgs.buildGo126Module;
     in
