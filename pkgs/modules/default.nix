@@ -1,5 +1,4 @@
 { pkgs
-, pkgs-24_11
 , pkgs-staging
 , nodejs-20
 , nodejs-22
@@ -20,13 +19,11 @@ let
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-24_11;
     };
   mkDeploymentModule =
     path:
     pkgs.callPackage ../moduleit/entrypoint.nix {
       configPath = path;
-      inherit pkgs-24_11;
       deployment = true;
     };
   apply-upgrade-map = import ../upgrade-map;
