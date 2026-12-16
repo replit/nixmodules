@@ -5,7 +5,7 @@ let
   };
 in
 {
-  inherit (pkgs) pnpm;
+  pnpm = pkgs.pnpm_10;
   yarn = pkgs.yarn.override { inherit nodejs; };
   prettier = pkgs.prettier.override { inherit nodejs; };
   inherit typescript;
