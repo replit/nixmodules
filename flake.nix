@@ -167,12 +167,12 @@
       nodejs-26-slim = (pkgs-nodejs.nodejs-slim_26.override {
         callPackage = fn: args: pkgs-nodejs.callPackage fn (args // nodejs-shared-deps);
       }).overrideAttrs (old: {
-        version = "26.15.0";
+        version = "26.15.1";
         src = pkgs-nodejs.fetchurl {
-          url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.xz";
-          hash = "sha256-tB5/ui1+yyXTphVbtqQwgCOsHfeD4FrgeNPiQ0AjX0s=";
+          url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1.tar.xz";
+          hash = "sha256-2MVkA//vtlQDNVQesDJho7sQetpvT1eYs5iQ81VW4fc=";
         };
-        # gtest-integration-fix.patch backports nodejs/node#66735, which is already in 26.15.0.
+        # gtest-integration-fix.patch backports nodejs/node#66735, which is already in 26.15.0+.
         patches = map
           (p: if builtins.baseNameOf (toString p) == "fix-libuv-1.53-support.patch" then ./patches/node26-fix-libuv-1.53-sockaddr.patch else p)
           (builtins.filter
