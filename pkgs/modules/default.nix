@@ -135,7 +135,7 @@ let
       php = pkgs-php.php82;
     })
     (import ./php {
-      php = pkgs-php.php84;
+      php = pkgs.php84;
     })
     (import ./postgresql {
       postgresql = pkgs.postgresql_16;
