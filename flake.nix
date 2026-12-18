@@ -32,9 +32,36 @@
               pname = "replit_rtld_loader";
               version = "1";
               src = replit-rtld-loader;
+              # Even with -nostdlib, GCC can emit a memset for large zero initializers.
+              # Inline string operations and reject unresolved symbols at link time.
+              env.NIX_CFLAGS_COMPILE = "-ffreestanding -minline-all-stringops";
+              env.NIX_LDFLAGS = "-z defs";
               installPhase = ''
                 mkdir $out
                 mv rtld_loader.so $out/
+              '';
+              doInstallCheck = true;
+              installCheckPhase = ''
+                # glibc can ignore a broken audit module and still exit successfully.
+                # Require a library reachable only through the loader's fallback path.
+                $CC -shared -fPIC -x c /dev/null -o libaudit-probe.so
+                $CC -x c -o probe - <<'EOF'
+                #include <dlfcn.h>
+                int main(void) {
+                  return !dlopen("libaudit-probe.so", RTLD_NOW);
+                }
+                EOF
+                if ./probe; then
+                  echo "Found libaudit-probe.so without the audit module" >&2
+                  exit 1
+                fi
+                if ! LD_AUDIT="$out/rtld_loader.so" \
+                     GLIBC_TUNABLES=glibc.rtld.optional_static_tls=10000 \
+                     REPLIT_LD_LIBRARY_PATH="$PWD" ./probe 2>stderr || test -s stderr; then
+                  cat stderr >&2
+                  echo "Failed to load libaudit-probe.so cleanly" >&2
+                  exit 1
+                fi
               '';
             };
           })
