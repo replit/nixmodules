@@ -1,4 +1,4 @@
-{ pkgs, python, pypkgs }:
+{ pkgs, pkgs-25_11, python, pypkgs }:
 let
   cppLibs = pkgs.stdenvNoCC.mkDerivation {
     name = "cpplibs";
@@ -17,12 +17,14 @@ let
   python-ld-library-path = pkgs.lib.makeLibraryPath ([
     # Needed for pandas / numpy
     cppLibs
-    pkgs.zlib
-    pkgs.glib
+    # Child processes inherit this path and may run on an older glibc than
+    # Python does, so these libraries come from a glibc 2.40 package set.
+    pkgs-25_11.zlib
+    pkgs-25_11.glib
     # Needed for matplotlib
-    pkgs.xorg.libX11
+    pkgs-25_11.xorg.libX11
     # Needed for pygame
-  ] ++ (with pkgs.xorg; [ libXext libXinerama libXcursor libXrandr libXi libXxf86vm ]));
+  ] ++ (with pkgs-25_11.xorg; [ libXext libXinerama libXcursor libXrandr libXi libXxf86vm ]));
 
   pythonWrapper = { bin, name, aliases ? [ ] }:
     let

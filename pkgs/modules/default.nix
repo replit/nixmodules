@@ -1,5 +1,6 @@
 { pkgs
 , pkgs-24_11
+, pkgs-25_11
 , pkgs-staging
 , nodejs-20
 , nodejs-22
@@ -48,31 +49,31 @@ let
     (import ./python {
       python = pkgs.python311;
       pypkgs = pkgs.python311Packages;
-      inherit uv;
+      inherit uv pkgs-25_11;
       buildGoModule = buildGo126Module;
     })
     (import ./python {
       python = pkgs.python312;
       pypkgs = pkgs.python312Packages;
-      inherit uv;
+      inherit uv pkgs-25_11;
       buildGoModule = buildGo126Module;
     })
     (import ./python-base {
       python = pkgs.python311;
       pypkgs = pkgs.python311Packages;
-      inherit uv;
+      inherit uv pkgs-25_11;
       buildGoModule = buildGo126Module;
     })
     (import ./python-base {
       python = pkgs.python312;
       pypkgs = pkgs.python312Packages;
-      inherit uv;
+      inherit uv pkgs-25_11;
       buildGoModule = buildGo126Module;
     })
     (import ./python-base {
       python = pkgs.python313;
       pypkgs = pkgs.python313Packages;
-      inherit uv;
+      inherit uv pkgs-25_11;
       buildGoModule = buildGo126Module;
     })
     (import ./ty)
