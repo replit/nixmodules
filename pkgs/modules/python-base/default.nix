@@ -1,4 +1,4 @@
-{ python, pypkgs, uv, buildGoModule }:
+{ python, pypkgs, uv, buildGoModule, pkgs-25_11 }:
 { pkgs-unstable, lib, ... }:
 let
   pythonVersion = lib.versions.majorMinor python.version;
@@ -10,7 +10,7 @@ let
   userbase = "$REPL_HOME/${pylibs-dir}";
 
   pythonUtils = import ../../python-utils {
-    inherit pkgs python pypkgs;
+    inherit pkgs pkgs-25_11 python pypkgs;
   };
   python-ld-library-path = pythonUtils.python-ld-library-path;
 
