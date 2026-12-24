@@ -1,5 +1,6 @@
 # NOTE: Unlike Node.js, nixpkgs doesn't provide versioned bun attributes (e.g., bun_1_3).
-# This module uses pkgs.bun which tracks the latest version.
+# This module uses the Bun pinned in pkgs/bun, which overrides pkgs.bun while
+# nixpkgs lags behind upstream releases. Drop the pin once nixpkgs catches up.
 #
 # When nixpkgs updates bun to a new major.minor version, either retain the old
 # package pin and register both versions, or retire the old implementation and
