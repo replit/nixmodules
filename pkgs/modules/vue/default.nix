@@ -23,7 +23,7 @@ in
 
   replit = {
     packages = [
-      pkgs.bun
+      (pkgs.callPackage ../../bun { })
       nodejs
       nodepkgs.pnpm
       nodepkgs.yarn
